@@ -1,0 +1,54 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: inven_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: inven_prisma
+    # ports:
+    #  - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpass"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  app:
+    build: .
+    container_name: inven_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+        
+    environment:
+      DATABASE_URL: "mysql://root:rootpass@db:3306/inven_prisma?allowPublicKeyRetrieval=true"
+
+      JWT_SECRET: "${JWT_SECRET}"
+      SESSION_SECRET: "${SESSION_SECRET}"
+      PORT: "3000"
+      NODE_ENV: "production"
+    ports:
+      - "3000:3000"
+
+  adminer:
+    image: adminer:latest
+    container_name: inven_adminer
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+
+volumes:
+  mysql_data:
+    driver: local

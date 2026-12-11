@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <script src="/js/theme-init.js"></script>
+  <title>Reportes · Sistema</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div id="header"></div>
+  <div class="container">
+    <h2>📊 Reportes</h2>
+
+    <div class="tabs">
+      <button data-tab="inv" class="active">Inventario</button>
+      <button data-tab="mov">Movimientos por fecha</button>
+      <button data-tab="bajo">Bajo stock</button>
+    </div>
+
+    <!-- TAB 1: INVENTARIO -->
+    <section id="tab-inv">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button id="btn-xlsx-inv" style="width:auto;padding:8px 16px;font-size:13px;background:#217346;">
+          📊 Descargar Excel
+        </button>
+        <button id="btn-csv-inv" style="width:auto;padding:8px 16px;font-size:13px;background:#10b981;">
+          📥 Descargar CSV
+        </button>
+      </div>
+      <div id="inv-kpis" class="cards" style="margin-bottom:20px;"></div>
+      <div id="inv-result"></div>
+      <div id="pag-inv"></div>
+    </section>
+
+    <!-- TAB 2: MOVIMIENTOS -->
+    <section id="tab-mov" style="display:none;">
+      <div class="form-card">
+        <h3>Filtrar por rango de fechas</h3>
+        <form id="form-mov">
+          <div class="form-grid">
+            <div><label>Desde</label><input type="date" name="desde" required></div>
+            <div><label>Hasta</label><input type="date" name="hasta" required></div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="submit">Buscar</button>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;">
+              <button type="button" id="btn-xlsx-mov" style="width:auto;padding:10px 16px;font-size:13px;background:#217346;">
+                📊 Excel
+              </button>
+              <button type="button" id="btn-csv-mov" style="width:auto;padding:10px 16px;font-size:13px;background:#10b981;">
+                📥 CSV
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <h3 style="margin:20px 0 12px;" id="mov-titulo-ent">📥 Entradas</h3>
+      <div id="mov-entradas"></div>
+      <div id="pag-ent"></div>
+
+      <h3 style="margin:24px 0 12px;" id="mov-titulo-sal">📤 Salidas</h3>
+      <div id="mov-salidas"></div>
+      <div id="pag-sal"></div>
+    </section>
+
+    <!-- TAB 3: BAJO STOCK -->
+    <section id="tab-bajo" style="display:none;">
+      <div class="form-card">
+        <h3>Umbral de stock</h3>
+        <div class="form-grid">
+          <div>
+            <label>Mostrar productos con stock menor a:</label>
+            <input type="number" id="umbral" value="20" min="0">
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button id="btn-bajo">Aplicar</button>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;">
+            <button id="btn-xlsx-bajo" style="width:auto;padding:10px 16px;font-size:13px;background:#217346;">
+              📊 Excel
+            </button>
+            <button id="btn-csv-bajo" style="width:auto;padding:10px 16px;font-size:13px;background:#10b981;">
+              📥 CSV
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="bajo-result"></div>
+      <div id="pag-bajo"></div>
+    </section>
+  </div>
+
+  <script src="/js/layout.js"></script>
+  <script src="/js/reportes.js"></script>
+</body>
+</html>

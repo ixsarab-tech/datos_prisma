@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+.git
+.gitignore
+.vscode
+.idea
+*.log
+npm-debug.log*
+.claude
+.agents
+.windsurf
+skills-lock.json
+.DS_Store
+README.md

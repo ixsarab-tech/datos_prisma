@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <script src="/js/theme-init.js"></script>
+  <title>Inventario · Sistema</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div id="header"></div>
+  <div class="container">
+    <h2>📦 Inventario de productos</h2>
+
+    <!-- FORMULARIO CREAR -->
+    <div class="form-card">
+      <h3>Nuevo producto</h3>
+      <form id="form-producto">
+        <div class="form-grid">
+          <div>
+            <label>Código (exactamente 10)</label>
+            <input name="codigo" minlength="10" maxlength="10" required placeholder="PROD000041">
+          </div>
+          <div>
+            <label>Nombre</label>
+            <input name="nombre_producto" maxlength="80" required>
+          </div>
+         <div><label>Precio unitario (C$)</label><input name="precio_unitario" type="number" step="0.01" min="0.01" required></div>
+          <div>
+            <label>Fecha</label>
+            <input name="fecha" type="date" required>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="submit" id="btn-crear">Crear producto</button>
+          </div>
+        </div>
+        <p style="font-size:13px;color:#6b7280;margin:4px 0 0;">
+          ℹ️ Los productos se crean con <strong>stock 0</strong>. Para agregar unidades, usa el módulo <strong>📥 Entradas</strong>.
+        </p>
+      </form>
+    </div>
+
+    <!-- BUSCADOR -->
+    <div class="search-bar">
+      <input id="buscar" placeholder="🔎 Buscar por código o nombre…">
+    </div>
+
+    <!-- TABLA -->
+    <div class="table-wrap">
+      <table>
+        <thead> 
+          <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Inicial</th>
+            <th>Entradas</th>
+            <th>Salidas</th>
+            <th>Stock</th>
+            <th>Precio (C$)</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="9" style="text-align:center;padding:20px;color:#6b7280;">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div id="paginacion"></div>
+  </div>
+
+  <!-- MODAL EDITAR -->
+  <div id="modal-editar" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center;">
+    <div class="form-card" style="max-width:560px; width:92%;">
+      <h3>✏️ Editar producto</h3>
+      <form id="form-editar">
+        <input type="hidden" name="codigo">
+        <div class="form-grid">
+          <div><label>Nombre</label><input name="nombre_producto" maxlength="80" required></div>
+          <div><label>Precio unitario (C$)</label><input name="precio_unitario" type="number" step="0.01" min="0.01" required></div>
+          <div><label>Fecha</label><input name="fecha" type="date" required></div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+          <button type="button" id="btn-cancelar" style="background:#6b7280; width:auto; padding:10px 20px;">Cancelar</button>
+          <button type="submit" style="background:#667eea; width:auto; padding:10px 20px;">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/layout.js"></script>
+  <script src="/js/inventario.js"></script>
+</body>
+</html>

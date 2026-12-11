@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <script src="/js/theme-init.js"></script>
+  <title>Auditoría · Sistema</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div id="header"></div>
+  <div class="container">
+    <h2>🔍 Auditoría del sistema</h2>
+
+    <!-- FILTROS -->
+    <div class="form-card">
+      <h3>Filtros</h3>
+      <form id="form-filtros">
+        <div class="form-grid">
+          <div>
+            <label>Acción</label>
+            <select id="filtro-action" name="action">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div>
+            <label>Recurso</label>
+            <select id="filtro-resource" name="resource">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div>
+            <label>Actor (código usuario)</label>
+            <input id="filtro-actor" name="actorId" placeholder="USER000001" maxlength="10">
+          </div>
+          <div>
+            <label>Desde</label>
+            <input type="date" id="filtro-desde" name="desde">
+          </div>
+          <div>
+            <label>Hasta</label>
+            <input type="date" id="filtro-hasta" name="hasta">
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;">
+            <button type="submit">🔍 Buscar</button>
+            <button type="button" id="btn-limpiar" style="width:auto;padding:10px 16px;background:#6b7280;">
+              ✕ Limpiar
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- RESUMEN -->
+    <div id="resumen" style="margin-bottom:12px;font-size:14px;color:#6b7280;"></div>
+
+    <!-- TABLA -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha y hora</th>
+            <th>Actor</th>
+            <th>Acción</th>
+            <th>Recurso</th>
+            <th>Target</th>
+            <th>IP</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="7" style="text-align:center;padding:20px;color:#6b7280;">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div id="paginacion"></div>
+  </div>
+
+  <!-- MODAL DETALLE -->
+  <div id="modal-detalle" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:white; border-radius:12px; max-width:800px; width:100%; max-height:90vh; overflow-y:auto;">
+      <div style="padding:20px 24px; border-bottom:1px solid #e5e7eb; display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="modal-titulo" style="margin:0; font-size:16px;">Detalle de auditoría</h3>
+        <button id="btn-cerrar-modal" style="width:auto; padding:6px 14px; background:#ef4444; font-size:13px;">
+          ✕ Cerrar
+        </button>
+      </div>
+      <div id="modal-body" style="padding:20px 24px;"></div>
+    </div>
+  </div>
+
+  <script src="/js/layout.js"></script>
+  <script src="/js/auditoria.js"></script>
+</body>
+</html>

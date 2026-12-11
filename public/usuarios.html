@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <script src="/js/theme-init.js"></script>
+  <title>Usuarios · Sistema</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div id="header"></div>
+  <div class="container">
+    <h2>👥 Gestión de usuarios</h2>
+
+    <div class="form-card">
+      <h3>Nuevo usuario</h3>
+      <form id="form-usuario">
+        <div class="form-grid">
+          <div>
+            <label>Código (10 chars)</label>
+            <input name="codigo_usuario" minlength="10" maxlength="10" required placeholder="USER000006">
+          </div>
+          <div>
+            <label>Nombre</label>
+            <input name="nombre" maxlength="80" required>
+          </div>
+          <div>
+            <label>Contraseña (mín. 6)</label>
+            <input name="clave_usuario" type="password" minlength="6" required>
+          </div>
+          <div>
+            <label>Rol</label>
+            <select name="rol" required>
+              <option value="VENDEDOR">VENDEDOR</option>
+              <option value="ADMIN">ADMIN</option>
+              <option value="AUDITOR">AUDITOR</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="submit" id="btn-crear">Crear usuario</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Rol</th>
+            <th>Creado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="5" style="text-align:center;padding:20px;color:#6b7280;">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="/js/layout.js"></script>
+  <script src="/js/usuarios.js"></script>
+</body>
+</html>

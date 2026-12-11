@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Rol {
+  ADMIN
+  VENDEDOR
+  AUDITOR
+}
+
+model Usuario {
+  codigo_usuario String   @id @db.VarChar(10)
+  nombre         String   @db.VarChar(80)
+  clave_usuario  String   @db.VarChar(120)
+  rol            Rol      @default(VENDEDOR)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  entradas      Entrada[]
+  salidas       Salida[]
+  refreshTokens RefreshToken[]
+
+  @@map("usuario")
+}
+
+
+model Producto {
+  codigo           String   @id @db.VarChar(10)
+  nombre_producto  String   @db.VarChar(80)
+  cantidad_inicial Int      @db.Int
+  entrada_producto Int      @db.Int
+  salida_producto  Int      @db.Int
+  inven_actual     Int      @db.Int
+  precio_unitario  Decimal  @db.Decimal(12, 2)
+  fecha            DateTime @db.Date
+
+  entradas Entrada[]
+  salidas  Salida[]
+
+  @@map("productos")
+}
+
+model Entrada {
+  id               Int      @id @default(autoincrement())
+  codigo           String   @db.VarChar(10)
+  nombre_producto  String   @db.VarChar(80)
+  cantidad_entrada Int      @db.Int
+  precio_unitario  Decimal  @db.Decimal(12, 2)
+  fecha            DateTime @db.Date
+  usuarioCodigo    String?  @db.VarChar(10)
+
+  producto Producto @relation(fields: [codigo], references: [codigo], onDelete: Cascade)
+  usuario  Usuario? @relation(fields: [usuarioCodigo], references: [codigo_usuario])
+
+  @@map("entradas")
+}
+
+model Salida {
+  id              Int      @id @default(autoincrement())
+  codigo          String   @db.VarChar(10)
+  nombre_producto String   @db.VarChar(80)
+  cantidad_salida Int      @db.Int
+  precio_unitario Decimal  @db.Decimal(12, 2)
+  fecha           DateTime @db.Date
+  usuarioCodigo   String?  @db.VarChar(10)
+
+  producto Producto @relation(fields: [codigo], references: [codigo], onDelete: Cascade)
+  usuario  Usuario? @relation(fields: [usuarioCodigo], references: [codigo_usuario])
+
+  @@map("salidas")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?  @db.VarChar(10)
+  action    String   @db.VarChar(50)
+  resource  String   @db.VarChar(50)
+  targetId  String?  @db.VarChar(50)
+  oldValues Json?
+  newValues Json?
+  ip        String?  @db.VarChar(45)
+  userAgent String?  @db.VarChar(255)
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@map("audit_log")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  usuarioId String   @db.VarChar(10)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [codigo_usuario], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
