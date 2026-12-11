@@ -1,3 +1,20 @@
+// Añadir botón flotante de tema
+(function setupThemeToggle() {
+  if (!document.querySelector('.floating-theme')) {
+    const btn = document.createElement('button');
+    btn.className = 'floating-theme';
+    btn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+    btn.title = 'Cambiar tema';
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      btn.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+    document.body.appendChild(btn);
+  }
+})();
+
 // Si ya hay token, redirige al dashboard
 if (localStorage.getItem('token')) {
   window.location.href = '/dashboard.html';
@@ -37,7 +54,9 @@ form.addEventListener('submit', async (e) => {
       return;
     }
 
-    localStorage.setItem('token', json.data.token);
+    // Guardar access token + refresh token + usuario
+    localStorage.setItem('token', json.data.accessToken);
+    localStorage.setItem('refreshToken', json.data.refreshToken);
     localStorage.setItem('usuario', JSON.stringify(json.data.usuario));
 
     window.location.href = '/dashboard.html';

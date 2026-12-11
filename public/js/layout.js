@@ -1,14 +1,12 @@
 // ═════════════════════════════════════════════
-// TEMA (theme-init.js ya lo aplicó, pero reforzamos)
+// TEMA
 // ═════════════════════════════════════════════
 function currentTheme() {
   return document.documentElement.getAttribute('data-theme') || 'light';
 }
-
 function isDark() {
   return currentTheme() === 'dark';
 }
-
 function toggleTheme() {
   const next = isDark() ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
@@ -16,7 +14,6 @@ function toggleTheme() {
   updateThemeButton();
   document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: next } }));
 }
-
 function updateThemeButton() {
   const btn = document.getElementById('btn-theme');
   if (!btn) return;
@@ -37,16 +34,73 @@ function updateThemeButton() {
   window.usuarioActual = JSON.parse(localStorage.getItem('usuario') || '{}');
 })();
 
-async function apiFetch(url, options = {}) {
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${localStorage.getItem('token')}`,
-      ...(options.headers || {}),
-    },
-  });
+// ═════════════════════════════════════════════
+// REFRESH TOKEN (con coalescing para evitar loops)
+// ═════════════════════════════════════════════
+let refreshPromise = null;
 
+async function tryRefreshToken() {
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    try {
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (!refreshToken) return false;
+
+      const res = await fetch('/api/auth/refresh', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
+
+      if (!res.ok) return false;
+
+      const json = await res.json();
+      if (!json.data?.accessToken) return false;
+
+      localStorage.setItem('token', json.data.accessToken);
+      if (json.data.refreshToken) {
+        localStorage.setItem('refreshToken', json.data.refreshToken);
+      }
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+}
+
+// ═════════════════════════════════════════════
+// FETCH con auto-refresh
+// ═════════════════════════════════════════════
+async function apiFetch(url, options = {}) {
+  const buildRequest = () =>
+    fetch(url, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+        ...(options.headers || {}),
+      },
+    });
+
+  let res = await buildRequest();
+
+  // Si es 401 y hay refresh token → intentar renovar
+  if (res.status === 401) {
+    const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/refresh');
+    if (!isAuthEndpoint) {
+      const refreshed = await tryRefreshToken();
+      if (refreshed) {
+        res = await buildRequest();
+      }
+    }
+  }
+
+  // Si sigue siendo 401 → logout forzado
   if (res.status === 401) {
     localStorage.clear();
     window.location.href = '/index.html';
@@ -68,9 +122,23 @@ async function apiFetch(url, options = {}) {
   return json;
 }
 
-function logout() {
-  localStorage.clear();
-  window.location.href = '/index.html';
+// ═════════════════════════════════════════════
+// LOGOUT (revoca refresh token en el backend)
+// ═════════════════════════════════════════════
+async function logout() {
+  try {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (refreshToken) {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      }).catch(() => {});
+    }
+  } finally {
+    localStorage.clear();
+    window.location.href = '/index.html';
+  }
 }
 
 // ═════════════════════════════════════════════
@@ -164,7 +232,7 @@ function toast(msg, type = 'success') {
 }
 
 // ═════════════════════════════════════════════
-// TOPBAR CON HAMBURGUESA Y TEMA
+// TOPBAR
 // ═════════════════════════════════════════════
 function renderTopbar(active) {
   const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');

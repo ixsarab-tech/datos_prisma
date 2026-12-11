@@ -27,3 +27,31 @@ export const registerController = async (
     next(err);
   }
 };
+
+export const refreshController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { refreshToken } = req.body;
+    const tokens = await authService.refresh(refreshToken);
+    res.json({ success: true, data: tokens });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const logoutController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { refreshToken } = req.body;
+    await authService.logout(refreshToken);
+    res.json({ success: true, message: 'Sesión cerrada' });
+  } catch (err) {
+    next(err);
+  }
+};
